@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Echo iSort BioGen — Crisp Eco‑Minimalist</title>
+    <meta
+      name="description"
+      content="Echo iSort BioGen: The first bin that pays you back in power. AI sorting + clean energy + USB charging."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            boxShadow: {
+              soft: '0 10px 25px rgba(2, 6, 23, 0.08)',
+            },
+            fontFamily: {
+              inter: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+              roboto: ['Roboto', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+              opensans: ['Open Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+              poppins: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+              montserrat: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+              playfair: ['Playfair Display', 'ui-serif', 'Georgia', 'serif'],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      html,
+      body {
+        height: 100%;
+      }
+
+      /* Animations */
+      @keyframes floaty {
+        0% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-6px);
+        }
+        100% {
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeUp {
+        0% {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes pop {
+        0% {
+          transform: scale(0.98);
+        }
+        60% {
+          transform: scale(1.04);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .anim-fadeUp {
+        animation: fadeUp 700ms ease both;
+      }
+      .anim-floaty {
+        animation: floaty 3.8s ease-in-out infinite;
+      }
+      .anim-pop-hover {
+        transition: transform 180ms ease, box-shadow 180ms ease;
+      }
+      .anim-pop-hover:hover {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 18px 35px rgba(2, 6, 23, 0.12);
+      }
+
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+        .print-only {
+          display: block !important;
+        }
+        .print-hide {
+          display: none !important;
+        }
+        body {
+          background: #ffffff !important;
+        }
+        .receipt {
+          box-shadow: none !important;
+          border: 1px solid #e5e7eb !important;
+        }
+        .receipt-wrap {
+          max-width: 80mm !important;
+          margin: 0 auto !important;
+        }
+      }
+
+      .print-only {
+        display: none;
+      }
+
+      .receipt {
+        font-family: Roboto, Inter, ui-sans-serif, system-ui, sans-serif;
+      }
+    </style>
+  </head>
+
+  <body class="bg-white text-slate-900 antialiased font-inter">
+    <div id="root"></div>
+
+    <!-- React (CDN) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin></script>
+
+    <script type="text/babel">
+      const { useMemo, useState } = React;
+
+      const COMPANY = 'Echo Technology Group 9 C6T6';
+
+      const MODELS = [
+        {
+          id: 'lite',
+          name: 'Lite',
+          oneTime: 100,
+          monthly: 25,
+          badge: null,
+          bullets: [
+            'Two bins for General Waste and Recycling.',
+            'Automatic AI waste separation.',
+            'HuskyLens AI smart sensor to identify trash.',
+            'Built-in battery with USB-A and USB-C charging ports.',
+          ],
+        },
+        {
+          id: 'pro',
+          name: 'Pro',
+          oneTime: 150,
+          monthly: 50,
+          badge: 'BEST SELLER',
+          bullets: [
+            'Three separate containers labeled for bones, food waste, and peels.',
+            'AI-powered auto-sorting system driven by a HuskyLens AI Vision Sensor.',
+            'Integrated Li-ion battery pack with both USB-A and USB-C ports.',
+          ],
+        },
+        {
+          id: 'ultra',
+          name: 'Ultra',
+          oneTime: 200,
+          monthly: 20,
+          badge: null,
+          bullets: [
+            'Four individual containers for paper, plastic, glass, and metal.',
+            'Advanced HuskyLens AI Vision Sensor ensures accurate recognition.',
+            'Available in black, white, silver, and brown.',
+          ],
+        },
+      ];
+
+      const PROMOS = [
+        {
+          id: 'pods',
+          label: 'Free microfiber cloth & Eco Freshener pods!',
+        },
+        {
+          id: 'cable',
+          label: 'Free premium braided Fast charging cable!',
+        },
+      ];
+
+      function formatRM(n) {
+        const fixed = Number(n).toFixed(2);
+        return `RM${fixed}`;
+      }
+
+      function makeInvoiceId() {
+        try {
+          const bytes = new Uint8Array(6);
+          crypto.getRandomValues(bytes);
+          const chunk = Array.from(bytes)
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('')
+            .toUpperCase();
+          return `INV-${chunk}`;
+        } catch {
+          const chunk = Math.random().toString(16).slice(2, 10).toUpperCase();
+          return `INV-${chunk}`;
+        }
+      }
+
+      function SectionHeader({ kicker, title, subtitle }) {
+        return (
+          <div className="mb-6">
+            {kicker ? (
+              <div className="font-opensans text-xs tracking-[0.32em] uppercase text-slate-500">{kicker}</div>
+            ) : null}
+            <h2 className="font-montserrat mt-2 text-2xl md:text-3xl font-semibold text-black">{title}</h2>
+            {subtitle ? <p className="font-inter mt-2 text-slate-700 max-w-3xl">{subtitle}</p> : null}
+          </div>
+        );
+      }
+
+      function Pill({ children, tone = 'green' }) {
+        const cls =
+          tone === 'green'
+            ? 'bg-green-600 text-white'
+            : tone === 'red'
+              ? 'bg-red-600 text-white'
+              : 'bg-slate-900 text-white';
+        return <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${cls}`}>{children}</span>;
+      }
+
+      function Card({ children, className = '' }) {
+        return <div className={`rounded-2xl shadow-lg border border-slate-200 bg-white ${className}`}>{children}</div>;
+      }
+
+      function ProductIcon({ className = '' }) {
+        return (
+          <svg
+            className={className}
+            viewBox="0 0 64 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Echo iSort icon"
+          >
+            <path d="M18 16h28l-2 40H22l-4-40Z" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
+            <path d="M24 16c0-6 16-6 16 0" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            <path
+              d="M32 30c6-7 14-6 14-6-1 9-8 16-18 16"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M32 40c-6-7-14-6-14-6 1 9 8 16 18 16"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity="0.6"
+            />
+          </svg>
+        );
+      }
+
+      function App() {
+        const [cartModelId, setCartModelId] = useState(null);
+        const [paymentPlan, setPaymentPlan] = useState('once'); // 'once' | 'monthly'
+        const [quantity, setQuantity] = useState(1);
+        const [warrantyExtended, setWarrantyExtended] = useState(false);
+        const [promoId, setPromoId] = useState(PROMOS[0].id);
+        const [invoice, setInvoice] = useState(null);
+
+        const selectedModel = useMemo(() => MODELS.find((m) => m.id === cartModelId) || null, [cartModelId]);
+        const warrantyPrice = useMemo(() => (warrantyExtended ? 100 * quantity : 0), [warrantyExtended, quantity]);
+
+        const unitDue = useMemo(() => {
+          if (!selectedModel) return 0;
+          return paymentPlan === 'once' ? selectedModel.oneTime : selectedModel.monthly;
+        }, [selectedModel, paymentPlan]);
+
+        const dueToday = useMemo(() => {
+          if (!selectedModel) return 0;
+          return unitDue * quantity + warrantyPrice;
+        }, [selectedModel, unitDue, quantity, warrantyPrice]);
+
+        const monthlyOngoing = useMemo(() => {
+          if (!selectedModel) return 0;
+          return selectedModel.monthly * quantity;
+        }, [selectedModel, quantity]);
+
+        function chooseModel(id) {
+          setCartModelId(id);
+          setQuantity(1);
+          setInvoice(null);
+          const el = document.getElementById('cart');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function checkout() {
+          if (!selectedModel) return;
+          const inv = {
+            id: makeInvoiceId(),
+            date: new Date().toLocaleString(),
+            item: selectedModel,
+            quantity,
+            paymentPlan,
+            warranty: warrantyExtended
+              ? { label: '8-Year Extended Protection', price: 100 * quantity }
+              : { label: '5-Year Comprehensive Warranty (Included)', price: 0 },
+            promo: PROMOS.find((p) => p.id === promoId) || PROMOS[0],
+            promoPrice: 0,
+            dueToday: (paymentPlan === 'once' ? selectedModel.oneTime : selectedModel.monthly) * quantity + warrantyPrice,
+            monthlyOngoing: selectedModel.monthly * quantity,
+          };
+          setInvoice(inv);
+          const el = document.getElementById('invoice');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        return (
+          <div className="min-h-screen">
+            <header className="no-print sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200 anim-fadeUp">
+              <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-2xl bg-green-600 shadow-soft anim-floaty anim-pop-hover" aria-hidden="true"></div>
+                  <div>
+                    <div className="font-opensans text-xs tracking-[0.32em] uppercase text-slate-500">Echo</div>
+                    <div className="font-montserrat font-semibold text-black">iSort BioGen</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href="#shop"
+                    className="font-poppins rounded-2xl bg-green-600 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-green-700 anim-pop-hover"
+                  >
+                    Shop
+                  </a>
+                  <a
+                    href="#cart"
+                    className="font-poppins rounded-2xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50 anim-pop-hover"
+                  >
+                    Cart
+                    <span className="ml-2 inline-flex min-w-6 justify-center rounded-full bg-slate-900 px-2 py-0.5 text-xs font-semibold text-white">
+                      {selectedModel ? quantity : 0}
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </header>
+
+            <main className="max-w-6xl mx-auto px-4 py-10">
+              {/* 1) HERO */}
+              <section className={`mb-12 anim-fadeUp ${invoice ? 'print-hide' : ''}`}>
+                <div className="grid gap-6 lg:grid-cols-12 items-start">
+                  <div className="lg:col-span-7">
+                    <div className="font-opensans text-xs tracking-[0.32em] uppercase text-slate-500">Crisp Eco‑Minimalist</div>
+                    <h1 className="font-playfair mt-3 text-4xl md:text-5xl font-semibold leading-tight text-black">
+                      The First Bin That <span className="text-green-600">Pays You Back</span> in Power.
+                    </h1>
+                    <div className="sr-only">The First Bin That Pays You Back in Power.</div>
+                    <p className="mt-4 text-lg text-slate-800">
+                      Turn your waste footprint into a power source. Imagine charging your phone with yesterday&apos;s lunch.
+                    </p>
+                    <p className="mt-4 text-slate-700 max-w-2xl">
+                      By capturing the energy usually lost in landfills, the Echo iSort provides free USB charging for the
+                      community. It&apos;s a trash can that acts like a power bank.
+                    </p>
+                    <div className="mt-6 flex flex-wrap items-center gap-3">
+                      <Pill>Eco‑Green Charging</Pill>
+                      <span className="text-sm text-slate-600">USB‑C + USB‑A power for real life</span>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-5">
+                    <Card className="p-6 anim-pop-hover">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <div className="font-opensans text-xs tracking-[0.32em] uppercase text-slate-500">Quick idea</div>
+                          <div className="font-montserrat mt-2 text-black font-semibold">Trash in. Power out.</div>
+                          <p className="mt-2 text-slate-700">
+                            Drop it in. The system sorts, processes organics, and stores electricity in an onboard Li‑Ion pack for
+                            charging.
+                          </p>
+                        </div>
+                        <div className="shrink-0">
+                          <div className="h-12 w-12 rounded-2xl bg-slate-900 shadow-soft anim-floaty anim-pop-hover grid place-items-center">
+                            <ProductIcon className="h-7 w-7 text-green-500" />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-5 grid grid-cols-2 gap-3">
+                        <div className="rounded-2xl border border-slate-200 p-4">
+                          <div className="text-xs text-slate-500 uppercase tracking-[0.28em]">Accents</div>
+                          <div className="mt-2 font-semibold text-green-600">bg-green-600</div>
+                          <div className="text-sm text-slate-700">Buttons, prices, highlights</div>
+                        </div>
+                        <div className="rounded-2xl border border-slate-200 p-4">
+                          <div className="text-xs text-slate-500 uppercase tracking-[0.28em]">Readability</div>
+                          <div className="mt-2 font-semibold text-black">text-black</div>
+                          <div className="text-sm text-slate-700">Stark white background</div>
+                        </div>
+                      </div>
+                    </Card>
+                  </div>
+                </div>
+              </section>
+
+              {/* 2) DIRTY TRUTH vs ECHO ISORT (BENTO GRID) */}
+              <section className={`mb-12 anim-fadeUp ${invoice ? 'print-hide' : ''}`} id="truth">
+                <SectionHeader
+                  kicker="The 'Dirty' Truth vs. Echo iSort"
+                  title="Waste today is messy. The fix shouldn’t be."
+                  subtitle={`Malaysians generate approximately 1.17 kg to 1.2 kg of solid waste per person. Currently, most organic waste ends up rotting in landfills, releasing methane a greenhouse gas 25x more potent than CO2. We are actively damaging our planet. Let's face it, nobody likes taking out the trash and clean the dirty bin daily.`}
+                />
+
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <Card className="p-6 border-l-4 border-red-600">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="text-xs tracking-[0.32em] uppercase text-slate-500">Standard Waste Bins</div>
+                        <div className="mt-2 text-xl font-semibold text-black">The old way</div>
+                      </div>
+                      <Pill tone="red">Red / Gray</Pill>
+                    </div>
+                    <div className="mt-5 grid gap-3">
+                      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                        <div className="font-semibold text-black">Manual Sorting</div>
+                        <div className="mt-1 text-slate-700">
+                          Relies on humans to separate bones, peels, and leftovers correctly.
+                        </div>
+                      </div>
+                      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                        <div className="font-semibold text-black">Landfill Bound</div>
+                        <div className="mt-1 text-slate-700">Organic matter rots in landfills, creating pollution.</div>
+                      </div>
+                      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                        <div className="font-semibold text-black">Unhygienic</div>
+                        <div className="mt-1 text-slate-700">Smelly, leaky, and attracts pests (flies/rats).</div>
+                      </div>
+                      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                        <div className="font-semibold text-black">Cost</div>
+                        <div className="mt-1 text-slate-700">You pay to dispose of it.</div>
+                      </div>
+                    </div>
+                  </Card>
+
+                  <Card className="p-6 border-l-4 border-green-600">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="text-xs tracking-[0.32em] uppercase text-slate-500">Echo iSort BioGen</div>
+                        <div className="mt-2 text-xl font-semibold text-black">The clean upgrade</div>
+                      </div>
+                      <Pill>Green</Pill>
+                    </div>
+                    <div className="mt-5 grid gap-3">
+                      <div className="rounded-2xl border border-green-200 bg-white p-4 shadow-soft">
+                        <div className="font-semibold text-black">HuskyLens AI</div>
+                        <div className="mt-1 text-slate-700">Autonomously scans and sorts waste with zero human effort.</div>
+                      </div>
+                      <div className="rounded-2xl border border-green-200 bg-white p-4 shadow-soft">
+                        <div className="font-semibold text-black">Energy Creation</div>
+                        <div className="mt-1 text-slate-700">Burns organic matter to create steam and generate free electricity.</div>
+                      </div>
+                      <div className="rounded-2xl border border-green-200 bg-white p-4 shadow-soft">
+                        <div className="font-semibold text-black">Clean &amp; Closed</div>
+                        <div className="mt-1 text-slate-700">Sealed processing eliminates odors and pests immediately.</div>
+                      </div>
+                      <div className="rounded-2xl border border-green-200 bg-white p-4 shadow-soft">
+                        <div className="font-semibold text-black">Return</div>
+                        <div className="mt-1 text-slate-700">You get free battery power for personal use.</div>
+                      </div>
+                    </div>
+                  </Card>
+                </div>
+              </section>
+
+              {/* 3) TECHNOLOGY SPECS */}
+              <section className={`mb-12 anim-fadeUp ${invoice ? 'print-hide' : ''}`} id="tech">
+                <SectionHeader
+                  kicker="Technology Specs"
+                  title="Built like a tiny power plant—with an AI eye."
+                  subtitle="Three modules work together: fast recognition, precise control, and sealed energy conversion."
+                />
+
+                <div className="grid gap-6 lg:grid-cols-3">
+                  <Card className="p-6">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="text-xs tracking-[0.32em] uppercase text-slate-500">The All‑Seeing Eye</div>
+                      <Pill>AI</Pill>
+                    </div>
+                    <div className="mt-3 text-lg font-semibold text-black">HuskyLens AI + Sensor Board</div>
+                    <p className="mt-3 text-slate-700">
+                      Powered by HuskyLens AI technology, this isn&apos;t just a camera, it&apos;s a smart scanner. It instantly
+                      recognizes the difference between a plastic bottle, a chicken bone, and an apple core in milliseconds,
+                      eliminating human error. Includes a Sensor Board.
+                    </p>
+                  </Card>
+
+                  <Card className="p-6">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="text-xs tracking-[0.32em] uppercase text-slate-500">The Commander</div>
+                      <Pill tone="dark">MCU</Pill>
+                    </div>
+                    <div className="mt-3 text-lg font-semibold text-black">Arduino Uno‑based Brain</div>
+                    <p className="mt-3 text-slate-700">
+                      At the heart lies an Arduino Uno a based processing unit. It acts as the central brain, receiving data from
+                      the eyes and instantly commanding the motors to sort waste with surgical precision.
+                    </p>
+                  </Card>
+
+                  <Card className="p-6">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="text-xs tracking-[0.32em] uppercase text-slate-500">Zero‑Touch Robotics &amp; Micro‑Plant</div>
+                      <Pill>Power</Pill>
+                    </div>
+                    <div className="mt-3 text-lg font-semibold text-black">Servo Sorting + Bio‑Furnace + Steam Turbine</div>
+                    <p className="mt-3 text-slate-700">
+                      A high-torque servo motor system physically separates the waste for you. Once sorted, the organic matter
+                      enters our micro-furnace, converting &quot;gross&quot; trash into clean, stored electricity in the onboard
+                      Li-Ion battery pack. This powers the USB Type-C Port and USB Type-A Port. It features a Bio-Furnace and
+                      Steam Turbine.
+                    </p>
+                  </Card>
+                </div>
+              </section>
+
+              {/* 4) VIRTUAL SHOP */}
+              <section className={`mb-12 anim-fadeUp ${invoice ? 'print-hide' : ''}`} id="shop">
+                <SectionHeader
+                  kicker="Virtual Shop"
+                  title="Pick your model. Start saving power."
+                  subtitle="Select a model to activate the shopping cart state. Prices shown in RM."
+                />
+
+                <div className="grid gap-6 lg:grid-cols-3">
+                  {MODELS.map((m) => {
+                    const selected = cartModelId === m.id;
+                    return (
+                      <Card key={m.id} className={`p-6 ${selected ? 'border-green-600 ring-2 ring-green-100' : ''}`}>
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <div className="text-xl font-semibold text-black">{m.name}</div>
+                            {m.badge ? (
+                              <div className="mt-2">
+                                <span className="inline-flex items-center rounded-full bg-green-600 px-3 py-1 text-xs font-semibold text-white">
+                                  {m.badge}
+                                </span>
+                              </div>
+                            ) : null}
+                          </div>
+                          <div className="text-right flex flex-col items-end gap-2">
+                            <div className="h-10 w-10 rounded-2xl border border-slate-200 bg-white shadow-soft grid place-items-center anim-pop-hover">
+                              <ProductIcon className="h-6 w-6 text-green-600" />
+                            </div>
+                            <div className="text-sm text-slate-600">One‑time</div>
+                            <div className="text-2xl font-semibold text-green-600">{`RM${m.oneTime}`}</div>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                          <div className="text-sm text-slate-600">Monthly Payment</div>
+                          <div className="mt-1 text-lg font-semibold text-black">{`Rm ${m.monthly}`}</div>
+                        </div>
+
+                        <ul className="mt-4 space-y-2 text-slate-700">
+                          {m.bullets.map((b, idx) => (
+                            <li key={idx} className="flex gap-2">
+                              <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-green-600" aria-hidden="true"></span>
+                              <span>{b}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <button
+                          type="button"
+                          onClick={() => chooseModel(m.id)}
+                          className={`font-poppins mt-6 w-full rounded-2xl px-4 py-3 text-sm font-semibold shadow-lg anim-pop-hover ${
+                            selected
+                              ? 'bg-slate-900 text-white hover:bg-black'
+                              : 'bg-green-600 text-white hover:bg-green-700'
+                          }`}
+                        >
+                          {selected ? 'Selected' : `Select ${m.name}`}
+                        </button>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* 5) CART + INVOICE ENGINE (REACT STATE) */}
+              <section className={`mb-12 anim-fadeUp ${invoice ? 'print-hide' : ''}`} id="cart">
+                <SectionHeader
+                  kicker="Interactive Shopping Cart & Invoice Engine"
+                  title="Build your order, then print your invoice."
+                  subtitle="Warranty and promotions update totals in real time. Checkout renders a clean printable invoice UI."
+                />
+
+                <div className="grid gap-6 lg:grid-cols-12 items-start">
+                  <Card className="p-6 lg:col-span-7">
+                    <div className="mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="font-montserrat font-semibold text-black">Shopping cart progress</div>
+                        <div className="text-sm text-slate-700">{selectedModel ? 'Step 2/3' : 'Step 1/3'}</div>
+                      </div>
+                      <div className="mt-3 h-2 w-full rounded-full bg-white border border-slate-200 overflow-hidden">
+                        <div className="h-full bg-green-600" style={{ width: selectedModel ? '66%' : '33%' }} />
+                      </div>
+                    </div>
+
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <div className="text-xs tracking-[0.32em] uppercase text-slate-500">Cart</div>
+                        <div className="mt-2 text-lg font-semibold text-black">
+                          {selectedModel ? `Model: ${selectedModel.name}` : 'No model selected yet'}
+                        </div>
+                        <div className="mt-1 text-slate-700">
+                          {selectedModel
+                            ? `One‑time price: RM${selectedModel.oneTime} · Monthly payment: Rm ${selectedModel.monthly}`
+                            : 'Pick a model above to activate the cart.'}
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="text-xs tracking-[0.32em] uppercase text-slate-500">Grand Total</div>
+                        <div className="mt-2 text-2xl font-semibold text-green-600">{formatRM(dueToday)}</div>
+                      </div>
+                    </div>
+
+                    <div className="mt-6 grid gap-4 lg:grid-cols-2">
+                      <div className="rounded-2xl border border-slate-200 p-5">
+                        <div className="text-black font-semibold">Payment Option</div>
+                        <div className="mt-3 grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPaymentPlan('once');
+                              setInvoice(null);
+                            }}
+                            className={`rounded-2xl px-4 py-3 text-sm font-semibold border anim-pop-hover ${
+                              paymentPlan === 'once'
+                                ? 'bg-green-600 text-white border-green-600'
+                                : 'bg-white text-slate-900 border-slate-200 hover:bg-slate-50'
+                            }`}
+                            disabled={!selectedModel}
+                          >
+                            One‑time
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPaymentPlan('monthly');
+                              setInvoice(null);
+                            }}
+                            className={`rounded-2xl px-4 py-3 text-sm font-semibold border anim-pop-hover ${
+                              paymentPlan === 'monthly'
+                                ? 'bg-green-600 text-white border-green-600'
+                                : 'bg-white text-slate-900 border-slate-200 hover:bg-slate-50'
+                            }`}
+                            disabled={!selectedModel}
+                          >
+                            Monthly
+                          </button>
+                        </div>
+                        <div className="mt-3 text-sm text-slate-700">
+                          {selectedModel ? (
+                            paymentPlan === 'once' ? (
+                              <>Pay the full device price today.</>
+                            ) : (
+                              <>Pay the monthly amount today (plus warranty add‑on if selected).</>
+                            )
+                          ) : (
+                            <>Select a model to enable payment options.</>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="rounded-2xl border border-slate-200 p-5">
+                        <div className="text-black font-semibold">Quantity</div>
+                        <div className="mt-3 flex items-center justify-between gap-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQuantity((q) => Math.max(1, q - 1));
+                              setInvoice(null);
+                            }}
+                            className="h-11 w-11 rounded-2xl border border-slate-200 font-semibold hover:bg-slate-50 anim-pop-hover"
+                            disabled={!selectedModel || quantity <= 1}
+                            aria-label="Decrease quantity"
+                          >
+                            −
+                          </button>
+                          <div className="text-center">
+                            <div className="text-3xl font-semibold text-black">{selectedModel ? quantity : 0}</div>
+                            <div className="text-sm text-slate-600">items</div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQuantity((q) => Math.min(5, q + 1));
+                              setInvoice(null);
+                            }}
+                            className="h-11 w-11 rounded-2xl border border-slate-200 font-semibold hover:bg-slate-50 anim-pop-hover"
+                            disabled={!selectedModel || quantity >= 5}
+                            aria-label="Increase quantity"
+                          >
+                            +
+                          </button>
+                        </div>
+                        <div className="mt-3 text-sm text-slate-700">Max 5 units per checkout.</div>
+                      </div>
+                    </div>
+
+                    <div className="mt-6 rounded-2xl border border-slate-200 p-5">
+                      <div className="text-black font-semibold">Warranty Toggle</div>
+                      <p className="mt-2 text-slate-700">
+                        Enjoy a worry of free 5 year comprehensive warranty right out of the box. Want to future proof your tech?
+                        Upgrade to our 8-Year Extended Protection for only RM 100. That is nearly a decade of guaranteed smart
+                        sorting and free electricity.
+                      </p>
+
+                      <label className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                        <div className="flex items-center gap-3">
+                          <input
+                            type="checkbox"
+                            checked={warrantyExtended}
+                            onChange={(e) => {
+                              setWarrantyExtended(e.target.checked);
+                              setInvoice(null);
+                            }}
+                            className="h-5 w-5 accent-green-600"
+                          />
+                          <div>
+                            <div className="font-semibold text-black">Add 8‑Year Extended Protection</div>
+                            <div className="text-sm text-slate-600">Adds RM100 per unit to your order total</div>
+                          </div>
+                        </div>
+                        <div className="font-semibold text-green-600">{`+ RM${selectedModel ? 100 * quantity : 0}`}</div>
+                      </label>
+                    </div>
+
+                    <div className="mt-6 rounded-2xl border border-slate-200 p-5">
+                      <div className="text-black font-semibold">Promotions Radio Selector</div>
+                      <p className="mt-2 text-slate-700">
+                        Special Launch Promotions! For the 30 people to buy our product can get a free gift either a Free
+                        microfiber cloth &amp; Eco Freshener pods! OR Free premium braided Fast charging cable!
+                      </p>
+
+                      <div className="mt-4 grid gap-3">
+                        {PROMOS.map((p) => (
+                          <label
+                            key={p.id}
+                            className={`flex items-start gap-3 rounded-2xl border p-4 cursor-pointer ${
+                              promoId === p.id ? 'border-green-600 bg-green-50' : 'border-slate-200 bg-white'
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="promo"
+                              value={p.id}
+                              checked={promoId === p.id}
+                              onChange={() => {
+                                setPromoId(p.id);
+                                setInvoice(null);
+                              }}
+                              className="mt-1 h-5 w-5 accent-green-600"
+                            />
+                            <div>
+                              <div className="font-semibold text-black">{p.label}</div>
+                              <div className="text-sm text-slate-600">Promo value shown as {formatRM(0)} on invoice</div>
+                            </div>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={checkout}
+                      disabled={!selectedModel}
+                      className={`font-poppins mt-6 w-full rounded-2xl px-5 py-4 text-sm font-semibold shadow-lg anim-pop-hover ${
+                        selectedModel
+                          ? 'bg-green-600 text-white hover:bg-green-700'
+                          : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                      }`}
+                    >
+                      Checkout &amp; Generate Receipt
+                    </button>
+                  </Card>
+
+                  <Card className="p-6 lg:col-span-5">
+                    <div className="text-xs tracking-[0.32em] uppercase text-slate-500">Order Summary</div>
+                    <div className="mt-3 grid gap-3 text-slate-800">
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-600">Item</span>
+                        <span className="font-semibold text-black">{selectedModel ? `${selectedModel.name} (x${quantity})` : '—'}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-600">Payment</span>
+                        <span className="font-semibold text-black">{selectedModel ? (paymentPlan === 'once' ? 'One‑time' : 'Monthly') : '—'}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-600">One‑time price</span>
+                        <span className="font-semibold text-black">{selectedModel ? formatRM(selectedModel.oneTime) : formatRM(0)}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-600">Monthly payment</span>
+                        <span className="font-semibold text-black">{selectedModel ? formatRM(selectedModel.monthly) : formatRM(0)}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-600">Warranty</span>
+                        <span className="font-semibold text-black">{formatRM(warrantyPrice)}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-600">Promo</span>
+                        <span className="font-semibold text-black">{formatRM(0)}</span>
+                      </div>
+                      <div className="mt-2 border-t border-slate-200 pt-4 flex items-center justify-between">
+                        <span className="font-semibold text-black">Grand Total</span>
+                        <span className="text-2xl font-semibold text-green-600">{formatRM(dueToday)}</span>
+                      </div>
+                      {selectedModel && paymentPlan === 'monthly' ? (
+                        <div className="flex items-center justify-between">
+                          <span className="text-slate-600">Ongoing monthly</span>
+                          <span className="font-semibold text-black">{formatRM(monthlyOngoing)}</span>
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <div className="mt-6 rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                      <div className="font-semibold text-black">Tip</div>
+                      <div className="mt-1 text-slate-700">
+                        After checkout, click <span className="font-semibold">Print / Save as PDF</span> on the invoice screen.
+                      </div>
+                    </div>
+                  </Card>
+                </div>
+              </section>
+
+              {/* Invoice UI */}
+              <section id="invoice" className="mb-12 anim-fadeUp">
+                {invoice ? (
+                  <div className="receipt-wrap mx-auto max-w-sm">
+                    <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <div className="font-opensans text-xs tracking-[0.32em] uppercase text-slate-500">Receipt Ready</div>
+                        <div className="font-montserrat mt-2 text-xl font-semibold text-black">Printable Receipt</div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          className="font-poppins rounded-2xl border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50 anim-pop-hover"
+                          onClick={() => setInvoice(null)}
+                        >
+                          Back to cart
+                        </button>
+                        <button
+                          type="button"
+                          className="font-poppins rounded-2xl bg-green-600 px-4 py-2 text-sm font-semibold text-white shadow-lg hover:bg-green-700 anim-pop-hover"
+                          onClick={() => window.print()}
+                        >
+                          Print / Save as PDF
+                        </button>
+                      </div>
+                    </div>
+
+                    <Card className="receipt p-6">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <div className="h-10 w-10 rounded-2xl bg-green-600 shadow-soft anim-floaty" aria-hidden="true"></div>
+                          <div>
+                            <div className="font-montserrat text-base font-semibold text-black">Echo iSort BioGen</div>
+                            <div className="font-opensans text-xs text-slate-600">{COMPANY}</div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-opensans text-[11px] uppercase tracking-[0.22em] text-slate-500">Receipt</div>
+                          <div className="font-roboto text-xs text-slate-700">{invoice.date}</div>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 border-t border-dashed border-slate-300 pt-4">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-slate-600">Invoice ID</span>
+                          <span className="font-mono text-black">{invoice.id}</span>
+                        </div>
+                        <div className="mt-2 flex items-center justify-between text-xs">
+                          <span className="text-slate-600">Payment Type</span>
+                          <span className="font-semibold text-black">{invoice.paymentPlan === 'once' ? 'One‑time' : 'Monthly'}</span>
+                        </div>
+                        <div className="mt-2 flex items-center justify-between text-xs">
+                          <span className="text-slate-600">Quantity</span>
+                          <span className="font-semibold text-black">{`x${invoice.quantity}`}</span>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 border-t border-dashed border-slate-300 pt-4">
+                        <div className="font-opensans text-[11px] uppercase tracking-[0.22em] text-slate-500">Items</div>
+
+                        <div className="mt-3 space-y-3 text-sm">
+                          <div className="flex items-end gap-3">
+                            <div className="text-black font-semibold">{`Echo iSort ${invoice.item.name} (x${invoice.quantity})`}</div>
+                            <div className="flex-1 border-b border-dotted border-slate-300 mb-[3px]" aria-hidden="true"></div>
+                            <div className="text-black font-semibold">
+                              {formatRM(
+                                (invoice.paymentPlan === 'once' ? invoice.item.oneTime : invoice.item.monthly) * invoice.quantity
+                              )}
+                            </div>
+                          </div>
+                          <div className="text-xs text-slate-600">
+                            {invoice.paymentPlan === 'once'
+                              ? `Monthly payment reference: Rm ${invoice.item.monthly}`
+                              : `Ongoing monthly reference: ${formatRM(invoice.monthlyOngoing)} / month`}
+                          </div>
+
+                          <div className="flex items-end gap-3 pt-1">
+                            <div className="text-black font-semibold">{invoice.warranty.label}</div>
+                            <div className="flex-1 border-b border-dotted border-slate-300 mb-[3px]" aria-hidden="true"></div>
+                            <div className="text-black font-semibold">{formatRM(invoice.warranty.price)}</div>
+                          </div>
+
+                          <div className="flex items-end gap-3 pt-1">
+                            <div className="text-black font-semibold">{`Promo: ${invoice.promo.label}`}</div>
+                            <div className="flex-1 border-b border-dotted border-slate-300 mb-[3px]" aria-hidden="true"></div>
+                            <div className="text-black font-semibold">{formatRM(invoice.promoPrice)}</div>
+                          </div>
+                          <div className="text-xs text-slate-600">Special Launch Promotion (RM0.00)</div>
+                        </div>
+                      </div>
+
+                      <div className="mt-5 border-t border-dashed border-slate-300 pt-4">
+                        <div className="flex items-center justify-between">
+                          <div className="font-montserrat text-base font-semibold text-black">Grand Total</div>
+                          <div className="font-montserrat text-xl font-semibold text-green-600">{formatRM(invoice.dueToday)}</div>
+                        </div>
+                        {invoice.paymentPlan === 'monthly' ? (
+                          <div className="mt-2 flex items-center justify-between text-xs text-slate-600">
+                            <span>Ongoing monthly</span>
+                            <span className="font-semibold text-black">{formatRM(invoice.monthlyOngoing)}</span>
+                          </div>
+                        ) : null}
+                      </div>
+
+                      <div className="mt-5 border-t border-dashed border-slate-300 pt-4 text-xs text-slate-600">
+                        <div className="flex items-center justify-between">
+                          <span>Eco‑Green Return</span>
+                          <span className="font-semibold text-black">USB charging enabled</span>
+                        </div>
+                        <div className="mt-2 text-slate-600">
+                          Thank you for supporting cleaner waste processing and community charging.
+                        </div>
+                      </div>
+                    </Card>
+                  </div>
+                ) : (
+                  <div className="no-print rounded-2xl border border-slate-200 bg-slate-50 p-6 text-slate-700">
+                    Checkout above to render your printable invoice here.
+                  </div>
+                )}
+              </section>
+
+              {/* 6) CUSTOMER REVIEWS */}
+              <section className={`mb-12 anim-fadeUp ${invoice ? 'print-hide' : ''}`} id="reviews">
+                <SectionHeader kicker="Customer Reviews" title="Real homes. Real hygiene. Real power." subtitle="Grid of customer testimonials." />
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {[
+                    {
+                      name: 'Feroz',
+                      quote:
+                        'We upgraded to the ULTRA model in silver, and it honestly looks like a high-end smart appliance. Separating bones, peel, leftover and foodwaste manually used to be so tedious, but the AI handles it with zero mistakes. I also grabbed the 8-year warranty extension for RM 100 absolute no brainer for this level of tech.',
+                    },
+                    {
+                      name: 'Isma',
+                      quote:
+                        "Dealing with wet food waste used to attract flies and smell terrible in my kitchen. The Echo iSort seals everything and processes the organic waste immediately into energy. My kitchen has never been cleaner, and the HuskyLens AI means my kids don't have to guess which bin to use anymore. Absolutely worth the investment!",
+                    },
+                    {
+                      name: 'Shah',
+                      quote:
+                        'As someone sharing a bustling living space, the PRO model has been a transformative addition to our daily routine... It effortlessly processes our organic waste while completely alleviating any hygiene concerns. Moreover, the sheer brilliance of charging our smartphones directly from the energy generated by our own refuse is unprecedented.',
+                    },
+                    {
+                      name: 'Ady',
+                      quote:
+                        'I am profoundly impressed by the sophisticated integration of the micro turbine and bio-furnace mechanisms. Given the substantial volume of domestic refuse we produce daily, witnessing its direct conversion into usable, stored energy rather than contributing to mounting landfill mass is nothing short of extraordinary.',
+                    },
+                    {
+                      name: 'Syafi',
+                      quote:
+                        'Living with housemates often meant endless, frustrating debates over who had to manage the unpleasant chore of dealing with wet food waste, Integrating the Echo Sort PRO into our shared space completely eradicated that tension. We simply deposit our leftovers, and the HuskyLens sensor flawlessly segregates the bones from the organic peels in real-time.',
+                    },
+                  ].map((r) => (
+                    <Card key={r.name} className="p-6">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="font-semibold text-black">{r.name}</div>
+                        <div className="text-green-600 font-semibold">★★★★★</div>
+                      </div>
+                      <p className="mt-3 text-slate-700 leading-relaxed">&quot;{r.quote}&quot;</p>
+                    </Card>
+                  ))}
+                </div>
+              </section>
+
+              {/* 7) FOOTER */}
+              <footer className={`border-t border-slate-200 pt-8 pb-12 anim-fadeUp ${invoice ? 'print-hide' : ''}`}>
+                <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+                  <div>
+                    <div className="font-montserrat font-semibold text-black">Echo iSort BioGen</div>
+                    <div className="mt-1 text-sm text-slate-600">Crisp Eco‑Minimalist design system · Tailwind CSS · React state</div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <span className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-900">
+                      MYHIJAU Mark (Placeholder)
+                    </span>
+                    <span className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-900">
+                      Suruhanjaya Tenaga (ST) / Energy Commission Approval (Placeholder)
+                    </span>
+                    <span className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-900">
+                      SIRIM (Placeholder)
+                    </span>
+                  </div>
+                </div>
+              </footer>
+            </main>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+  </body>
+</html>
+
